@@ -1132,7 +1132,10 @@ window.DATOS_TRAVESIA = {
  const portada=document.getElementById('inicio');
  const cabecera=document.querySelector('.pagina-home .cabecera');
  if(!portada||!cabecera)return;
- const actualizar=()=>cabecera.classList.toggle('visible-tras-portada',window.scrollY>portada.offsetHeight-90);
+ const actualizar = () => {
+   const fueraDePortada = portada.getBoundingClientRect().bottom <= cabecera.offsetHeight + 2;
+   cabecera.classList.toggle('visible-tras-portada', fueraDePortada);
+ };
  window.addEventListener('scroll',actualizar,{passive:true});
  window.addEventListener('resize',actualizar,{passive:true});
  actualizar();
@@ -1159,6 +1162,31 @@ window.DATOS_TRAVESIA = {
   let respaldo;
   let devolverFoco = false;
   let origenPuntero;
+
+  function escribirAyudaInicial() {
+    const ayuda = document.getElementById('libro-ayuda');
+    if (!ayuda || reducido.matches) return;
+    const original = ayuda.firstElementChild;
+    const frase = original.textContent;
+    const trazo = document.createElement('span');
+    trazo.setAttribute('aria-hidden', 'true');
+    original.classList.add('ayuda-reserva');
+    ayuda.append(trazo);
+
+    // El texto original conserva el espacio y se lee entero con tecnología de asistencia.
+    let longitud = 0;
+    function escribirLetra() {
+      if (reducido.matches || paginas[0].hidden || pendiente !== null || document.hidden || longitud === frase.length) {
+        original.classList.remove('ayuda-reserva');
+        trazo.remove();
+        return;
+      }
+      longitud += 1;
+      trazo.textContent = frase.slice(0, longitud);
+      window.setTimeout(escribirLetra, 32);
+    }
+    window.setTimeout(escribirLetra, 1000);
+  }
 
   function ajustarAltura(pagina = paginas.find(p => !p.hidden && p.classList.contains('pagina-obra'))) {
     libro.style.removeProperty('--alto-cuaderno');
@@ -1285,14 +1313,15 @@ window.DATOS_TRAVESIA = {
     if (!pagina) return;
     const rect = pagina.getBoundingClientRect();
     const retroceder = movil.matches ? event.clientX < rect.left + rect.width / 2 : pagina.classList.contains('pagina-izquierda');
-    pasar(retroceder ? -1 : 1);
+    pasar(retroceder && pagina !== paginas[0] ? -1 : 1);
   });
   libro.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('a, button, input, textarea, select')) return;
     if (!['ArrowRight', 'ArrowLeft', 'Enter', ' '].includes(event.key)) return;
     event.preventDefault();
     const izquierda = event.target.closest('.pagina-izquierda');
-    pasar(event.key === 'ArrowLeft' || (!movil.matches && izquierda && ['Enter', ' '].includes(event.key)) ? -1 : 1);
+    const volverDesdeIzquierda = !movil.matches && izquierda && izquierda !== paginas[0] && ['Enter', ' '].includes(event.key);
+    pasar(event.key === 'ArrowLeft' || volverDesdeIzquierda ? -1 : 1);
   });
   movil.addEventListener('change', terminarAnimacion);
   reducido.addEventListener('change', () => { if (animacion) terminarAnimacion(); });
@@ -1300,6 +1329,7 @@ window.DATOS_TRAVESIA = {
   document.fonts?.ready.then(() => { if (!animacion) ajustarAltura(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && animacion) terminarAnimacion(); });
   actualizar();
+  escribirAyudaInicial();
 })();
 
 /* ===== DIARIO ===== */
@@ -1321,6 +1351,14 @@ window.DATOS_TRAVESIA = {
   let activo=Number.isInteger(p)&&p>=1&&p<=datos.dias.length?p-1:0;
   let observer;
   const reducido=matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Los días se recuerdan en esta pestaña, incluso al volver desde el cuaderno.
+  const claveVisitadas = 'travesia-chaiten-2026:jornadas-visitadas';
+  const visitadas = new Set();
+  try {
+    const guardadas = JSON.parse(sessionStorage.getItem(claveVisitadas) || '[]');
+    if (Array.isArray(guardadas)) guardadas.forEach(id => visitadas.add(id));
+  } catch { /* Con el almacenamiento bloqueado, funciona en memoria. */ }
 
   // Recorrido fotográfico: la foto mantiene su proporción, sin zoom ni corte lateral.
   // El scroll atraviesa toda su altura; si sobra espacio, la foto se desplaza suavemente.
@@ -1379,7 +1417,6 @@ window.DATOS_TRAVESIA = {
     btn.type='button';
     if(etapaEspecial)btn.classList.add('dia-etapa-especial');
     btn.innerHTML=`${etapaEspecial?'':'<span>DÍA</span>'}<strong>${esc(etapaEspecial?nombreEtapa(i):String(i).padStart(2,'0'))}</strong>`;
-    btn.setAttribute('aria-label',`Mostrar ${nombreEtapa(i)}`);
     btn.addEventListener('click',()=>mostrar(i,true));menu.append(btn);
   });
   diaAnterior.addEventListener('click',()=>mostrar(activo-1,true));
@@ -1396,7 +1433,9 @@ window.DATOS_TRAVESIA = {
   }
   function repartirNotas(notas,totalImagenes){
     const asignadas=Array.from({length:totalImagenes},()=>[]);
+    if (!totalImagenes) return asignadas;
     notas.forEach((c,k)=>{
+      if (c.tipo === 'croquis' && !c.imagenNota) return;
       // escena: 1, 2, 3... (opcional) vincula una nota a una fotografía específica.
       const n=Number(c.escena);
       const indice=c.escena!==undefined&&Number.isInteger(n)&&n>=1&&n<=totalImagenes?n-1:Math.min(totalImagenes-1,Math.floor(k*totalImagenes/Math.max(1,notas.length)));
@@ -1424,28 +1463,24 @@ window.DATOS_TRAVESIA = {
   }
   /* Cada horizonte conserva los registros entre escenas, mientras su activador
      translúcido se superpone al borde inferior de la fotografía anterior. */
-  function crearHorizonte(diaNumero,indice,asignadas,totalFotos,etapaVisible){
-    if(!asignadas.length)return '';
+  function crearHorizonte({diaNumero, indice, asignadas, numeroRegistro, totalRegistros, etapaVisible}) {
     const escritos=asignadas.filter(({c})=>c.tipo!=='croquis');
     const dibujos=asignadas.filter(({c})=>c.tipo==='croquis'&&c.imagenNota);
-    if(!escritos.length&&!dibujos.length)return '';
     const id=`horizonte-${diaNumero}-${indice+1}`;
-    const numero=String(indice+1).padStart(2,'0');
     const tituloContenido=escritos.length&&dibujos.length?'Apuntes y croquis':escritos.length?'Apuntes de campo':'Croquis de campo';
     const notasHTML=escritos.length?`<section class="horizonte-seccion horizonte-apuntes" aria-label="Apuntes de la jornada"><div class="horizonte-notas-grid integrado-fondo">${escritos.map((nota,i)=>tarjeta(nota,diaNumero,i)).join('')}</div></section>`:'';
     const croquisHTML=dibujos.length?`<section class="horizonte-seccion horizonte-croquis"><div class="horizonte-croquis-tira" tabindex="0" aria-label="Croquis de ${esc(etapaVisible)} después de la imagen ${indice+1}">${dibujos.map(({c})=>`<figure class="horizonte-croquis-ficha"><a href="${esc(c.imagenNota)}" target="_blank" rel="noopener noreferrer" title="Abrir croquis completo"><img loading="lazy" src="${esc(c.imagenNota)}" alt="${esc(c.altNota||'Croquis de la jornada')}"></a>${c.pieNota?`<figcaption>${esc(c.pieNota)}</figcaption>`:''}</figure>`).join('')}</div></section>`:'';
     return `<div class="horizonte-tramo" data-tramo="${indice+1}">
-      <button type="button" class="horizonte-activador" aria-controls="${id}" aria-expanded="false" aria-label="Abrir registros de la imagen ${indice+1} de ${esc(etapaVisible)}">
-        <span class="horizonte-tramo-num">${esc(etapaVisible)} / ${numero}</span>
-        <span class="horizonte-tramo-accion"><span class="horizonte-tramo-icono" aria-hidden="true">▤</span><span class="horizonte-tramo-texto">Abrir registros</span><span class="horizonte-tramo-cantidad">${asignadas.length}</span><span class="horizonte-tramo-signo" aria-hidden="true">+</span></span>
-        <span class="horizonte-tramo-pista">${indice+1<totalFotos?'Entre fotografías':'Últimos registros'}</span>
+      <button type="button" class="horizonte-activador" aria-controls="${id}" aria-expanded="false">
+        <span class="horizonte-tramo-num" aria-hidden="true">${numeroRegistro}/${totalRegistros}</span>
+        <span class="horizonte-tramo-texto">Abrir registro</span>
+        <span class="solo-lectores"> ${numeroRegistro} de ${totalRegistros} · ${esc(etapaVisible)}</span>
       </button>
-      <section class="horizonte-registros" id="${id}" aria-label="${tituloContenido} de ${esc(etapaVisible)}, imagen ${numero}" aria-hidden="true" inert>
+      <section class="horizonte-registros" id="${id}" aria-label="${tituloContenido} · registro ${numeroRegistro} de ${totalRegistros} · ${esc(etapaVisible)}" aria-hidden="true" inert>
         <div class="horizonte-registros-interior">
           <div class="horizonte-registros-papel">
-            <div class="horizonte-registros-encabezado"><p>BITÁCORA / ${esc(etapaVisible)} · REGISTRO ${numero} DE ${String(totalFotos).padStart(2,'0')}</p></div>
             <div class="horizonte-registros-cuerpo${escritos.length&&dibujos.length?' tiene-ambos':''}">${notasHTML}${croquisHTML}</div>
-            <div class="horizonte-registros-final"><button class="horizonte-cerrar" type="button" data-horizonte="${id}">Cerrar registros <span aria-hidden="true">−</span></button></div>
+            <div class="horizonte-registros-final"><button class="horizonte-cerrar" type="button" data-horizonte="${id}">Cerrar registro</button></div>
           </div>
         </div>
       </section>
@@ -1462,11 +1497,7 @@ window.DATOS_TRAVESIA = {
     const boton=tramo?.querySelector('.horizonte-activador');
     if(boton){
       boton.setAttribute('aria-expanded',String(abierto));
-      boton.setAttribute('aria-label',`${abierto?'Cerrar':'Abrir'} registros de esta fotografía`);
-      const texto=boton.querySelector('.horizonte-tramo-texto');
-      if(texto)texto.textContent=abierto?'Cerrar registros':'Abrir registros';
-      const signo=boton.querySelector('.horizonte-tramo-signo');
-      if(signo)signo.textContent=abierto?'−':'+';
+      boton.querySelector('.horizonte-tramo-texto').textContent = abierto ? 'Cerrar registro' : 'Abrir registro';
     }
   }
   function cerrarHorizontes(excepto){
@@ -1488,11 +1519,8 @@ window.DATOS_TRAVESIA = {
     cuadroSeguimiento=0;
   }
   for(const tipo of ['wheel','touchstart','pointerdown']){
-    window.addEventListener(tipo,ev=>{
-      // El click inicial en el botón no se interpreta como interrupción.
-      if(tipo==='pointerdown'&&ev.target.closest?.('.horizonte-activador'))return;
-      detenerSeguimiento();
-    },{passive:true});
+    // Si se vuelve a pulsar la pestaña, se detiene el desplazamiento antes de soltar el botón.
+    window.addEventListener(tipo, detenerSeguimiento, {passive:true});
   }
   window.addEventListener('keydown',ev=>{
     if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(ev.key))detenerSeguimiento();
@@ -1559,9 +1587,18 @@ window.DATOS_TRAVESIA = {
     cerrarHorizontes();
     activo=i;const dia=datos.dias[i];
     const etapaVisible=nombreEtapa(i);
-    [...menu.children].forEach((btn,index)=>{
-      btn.setAttribute('aria-pressed',String(i===index));
-      if(index===i)btn.setAttribute('aria-current','step');else btn.removeAttribute('aria-current');
+    if (!visitadas.has(dia.id)) {
+      visitadas.add(dia.id);
+      try { sessionStorage.setItem(claveVisitadas, JSON.stringify([...visitadas])); } catch { /* Solo memoria. */ }
+    }
+    [...menu.children].forEach((btn, index) => {
+      const seleccionada = index === i;
+      const visitada = !seleccionada && visitadas.has(datos.dias[index].id);
+      btn.classList.toggle('dia-visitado', visitada);
+      btn.setAttribute('aria-pressed', String(seleccionada));
+      btn.setAttribute('aria-label', `Mostrar ${nombreEtapa(index)}${visitada ? ', ya visitado' : ''}`);
+      if (seleccionada) btn.setAttribute('aria-current', 'step');
+      else btn.removeAttribute('aria-current');
     });
     $('#contador-dias').textContent=`${String(i+1).padStart(2,'0')} / ${String(datos.dias.length).padStart(2,'0')}`;
     $('#jornada-titulo').textContent=dia.titulo||dia.etiqueta;
@@ -1580,12 +1617,21 @@ window.DATOS_TRAVESIA = {
     const fotos=imagenesDia(dia);
     const notas=Array.isArray(dia.comentarios)?dia.comentarios:[];
     const distribucion=repartirNotas(notas,fotos.length);
+    // Una pestaña por grupo que tiene contenido. Las fotos sin pestaña no cuentan.
+    const totalRegistros = distribucion.filter(grupo => grupo.length > 0).length;
+    let numeroRegistro = 0;
     relato.innerHTML=fotos.map((foto,j)=>{
+      const asignadas = distribucion[j];
+      let registro = '';
+      if (asignadas.length) {
+        numeroRegistro += 1;
+        registro = crearHorizonte({diaNumero: dia.numero, indice: j, asignadas, numeroRegistro, totalRegistros, etapaVisible});
+      }
       const esUltimaFoto=j===fotos.length-1;
       const bajadaFoto=esUltimaFoto?'':`<span>${esc(foto.pie)}</span>`;
-      return `<section class="escena-diario${dia.id==='vuelta'?' escena-vuelta':''}${distribucion[j].length?' con-registros':''}" aria-label="Imagen ${j+1} de ${esc(etapaVisible)}">
+      return `<section class="escena-diario${dia.id==='vuelta'?' escena-vuelta':''}${registro?' con-registros':''}" aria-label="Imagen ${j+1} de ${esc(etapaVisible)}">
       <div class="escena-fondo"><img src="${esc(foto.src)}" alt="${esc(foto.alt)}" loading="${j===0?'eager':'lazy'}">${dia.id==='vuelta'?'':`<div class="escena-rotulo"><span>CHAITÉN · ${esc(etapaVisible)}</span>${bajadaFoto}</div><div class="escena-contadores"><span>BITÁCORA VISUAL</span><span>${String(j+1).padStart(2,'0')} / ${String(fotos.length).padStart(2,'0')}</span></div>`}</div>
-    </section>${crearHorizonte(dia.numero,j,distribucion[j],fotos.length,etapaVisible)}`;
+    </section>${registro}`;
     }).join('');
     if (enfocarTitulo) {
       const titulo = document.getElementById('jornada-titulo');

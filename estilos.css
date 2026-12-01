@@ -33,7 +33,11 @@ figure{margin:0}
 .nav-principal{display:flex;align-items:center;gap:clamp(12px,2vw,31px)}
 .nav-principal a{text-decoration:none;font-size:.78rem;font-weight:500;white-space:nowrap;color:#364d40;transition:color .2s}
 .nav-principal a:hover,.nav-principal a[aria-current="location"]{color:var(--carmin)}
-.nav-principal .nav-destacado{color:var(--carmin);font-weight:600}
+/* El enlace activo se define con aria-current en el HTML de cada página. */
+.nav-principal a[aria-current="page"]{color:var(--carmin-oscuro);font-weight:700}
+.tintas-travesia{position:absolute;overflow:hidden;pointer-events:none}
+#tinta-secundaria feFlood{flood-color:var(--color-secundario)}
+#tinta-bosque feFlood{flood-color:var(--carmin-oscuro)}
 .menu-toggle{display:none;border:1px solid var(--filete);background:transparent;padding:7px 13px;cursor:pointer;color:var(--tinta);font-size:.8rem}
 .menu-toggle-icono{margin-right:9px;font-size:1rem}
 .portada{background:var(--campo);position:relative;min-height:calc(100svh - var(--header));display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
@@ -104,14 +108,33 @@ html{scroll-behavior:auto}
 /* Mapa ilustrado: conserva los archivos originales; botones SVG sobre el croquis */
 .mapa-papel{position:relative;display:flex;align-items:center;justify-content:center;height:735px;min-height:620px;overflow:hidden;border:1px solid #cbd9cb;background:#fff}
 .mapa-croquis{position:relative;flex:none;height:calc(100% - 28px);max-height:700px;aspect-ratio:1280 / 2048}
+/* Coordenadas sobre el croquis. El trazo y los centros de los dos botones las comparten. */
+.mapa-croquis {
+  --vina-x: 43.1%; --vina-y: 42%;
+  --chaiten-x: 44%; --chaiten-y: 63.6%;
+}
+.mapa-ruta {
+  position: absolute;
+  left: var(--vina-x);
+  top: var(--vina-y);
+  width: calc(var(--chaiten-x) - var(--vina-x));
+  height: calc(var(--chaiten-y) - var(--vina-y));
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--color-secundario);
+  stroke-width: 1.35px;
+  stroke-dasharray: .2px 3.8px;
+  stroke-linecap: round;
+}
 .mapa-croquis-imagen{display:block;width:100%;height:100%;object-fit:contain}
 .mapa-boton-svg{position:absolute;z-index:2;display:block;width:clamp(175px,19vw,250px);height:auto;line-height:0;transform:translate(-91%,-50%);transition:filter .2s ease,scale .2s ease;cursor:pointer;border-radius:4px}
 .mapa-boton-svg img{width:100%;height:auto;display:block}
 .mapa-boton-svg:hover,.mapa-boton-svg:focus-visible{filter:brightness(.77);scale:1.04}
 .mapa-boton-svg:focus-visible{outline:2px solid var(--carmin);outline-offset:5px}
 /* El centro del punto coincide con el borde costero occidental del croquis. */
-.mapa-boton-vina{top:42%;left:45.3%}
-.mapa-boton-chaiten{top:63.6%;left:44%;width:clamp(170px,17vw,225px);transform:translate(-10%,-50%)}
+.mapa-boton-vina{top:var(--vina-y);left:var(--vina-x);transform:translate(-91.8%,-50%);transform-origin:91.8% 50%}
+.mapa-boton-chaiten{top:var(--chaiten-y);left:var(--chaiten-x);width:clamp(170px,17vw,225px);transform:translate(-10.7%,-50%);transform-origin:10.7% 50%}
 .mapa-lecturas{display:grid;grid-template-rows:1fr 1fr auto;gap:15px}
 .mapa-lectura{position:relative;display:flex;flex-direction:column;align-items:start;padding:32px 36px;background:var(--papel);text-decoration:none;border:1px solid var(--filete);transition:background .2s}
 .mapa-lectura:hover{background:#e5efe6;color:var(--tinta)}
@@ -380,9 +403,6 @@ body{animation:none!important;transition:none!important}
 .pagina-home .portada-original .identidad strong{font-size:1.14em;font-weight:700}
 .pagina-home .portada-original h1{color:#1f543f;font:700 clamp(2.2rem,5.3vw,4.55rem)/1.12 var(--sans);letter-spacing:-.045em;margin:0}
 .pagina-home .portada-original .nombre-obra-portada{font:italic 400 clamp(1.1rem,2.5vw,2rem)/1.3 var(--serif);color:#2e6953;margin:1.05rem 0 0}
-.pagina-home .portada-original .menu-portada{position:absolute;bottom:1.05rem;left:0;right:0;z-index:4;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.15rem clamp(16px,3.1vw,45px);padding:0 16px}
-.pagina-home .portada-original .menu-portada a{padding:.72rem 0;text-decoration:none;color:#5b6d62;font-size:clamp(.77rem,1.4vw,1rem);font-weight:600;letter-spacing:.005em;transition:color .18s}
-.pagina-home .portada-original .menu-portada a[aria-current="location"],.pagina-home .portada-original .menu-portada a:hover{color:var(--carmin)}
 .pagina-home .portada-original#inicio{scroll-margin-top:0}
 .pagina-home .mapa-travesia{scroll-margin-top:var(--header)}
 .pagina-antes .seccion-libro{padding-top:clamp(48px,6.8vw,95px)}
@@ -398,8 +418,6 @@ body{animation:none!important;transition:none!important}
 .pagina-home .portada-original .portada-centro{padding:3rem 14px 6.4rem}
 .pagina-home .portada-original h1{font-size:clamp(2.15rem,8.1vw,3.6rem)}
 .pagina-home .portada-original .nombre-obra-portada{font-size:clamp(1.1rem,5.3vw,1.7rem)}
-.pagina-home .portada-original .menu-portada{gap:0 18px;bottom:15px;display:grid;grid-template-columns:repeat(2,max-content);justify-content:center;text-align:center}
-.pagina-home .portada-original .menu-portada a{padding:6px 0;font-size:.83rem}
 .pagina-diario .diario-portada-fotografica{min-height:640px;background-image:linear-gradient(180deg,rgba(246,250,245,.92),rgba(246,250,245,.75) 48%,rgba(246,250,245,.37) 100%),url("assets/dias/dia-01.svg");background-position:center,center}
 .pagina-diario .diario-portada-fotografica .diario-intro{width:calc(100% - 36px);min-height:640px;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:28px;padding-block:50px 65px}
 .pagina-diario .diario-intro-aside{width:100%;max-width:450px;padding:19px 20px;align-self:flex-end}
@@ -548,10 +566,14 @@ body{font-family:var(--sans);font-size:1.0625rem;line-height:1.61}
 }
 
 
-/* Identidad 2026: logotipo horizontal en escritorio, pictograma en móvil. */
+/* El mismo logotipo horizontal identifica la portada desde todas las páginas. */
 .marca{gap:0;display:flex;align-items:center;min-width:0}
-.marca-imagen{display:flex;align-items:center;flex:0 0 auto}
-.marca-logo-integrado{display:block;width:auto;height:68px;max-width:none;max-height:calc(var(--header) - 6px);object-fit:contain;flex:0 0 auto}
+.marca-logo-integrado{
+  display:block;width:auto;height:68px;max-height:calc(var(--header) - 6px);
+  object-fit:contain;filter:url("#tinta-secundaria");
+}
+.marca:hover .marca-logo-integrado,
+.marca:focus-visible .marca-logo-integrado{filter:url("#tinta-bosque")}
 .marca-titulo{display:none}
 @media (max-width: 900px){.marca-logo-integrado{height:62px}}
 @media (max-width: 640px){.marca-logo-integrado{height:55px;max-height:calc(var(--header) - 8px)}}
@@ -673,11 +695,9 @@ body{font-family:var(--sans);font-size:1.0625rem;line-height:1.61}
 }
 .pagina-antes .libro-apertura,
 .pagina-antes .libro-final { justify-content: flex-start; }
-/* La izquierda no tiene rótulo superior: este margen alinea su título con el de la derecha. */
-.pagina-antes .libro-apertura > div:first-child,
-.pagina-antes .libro-final > div:first-child { margin-top: 30px; }
+/* Los títulos de ambas caras comparten la misma línea de arranque. */
 .pagina-antes .capitulo-texto {
-  margin-top: 15px;
+  margin-top: 0;
   padding-bottom: 0;
 }
 .pagina-antes .dibujo-lugar { margin: 0 auto 16px; }
@@ -695,7 +715,6 @@ body{font-family:var(--sans);font-size:1.0625rem;line-height:1.61}
   .pagina-antes .libro-pagina.pagina-izquierda:not(.pagina-talleres) {
     padding: 24px 22px 20px;
   }
-  .pagina-antes .capitulo-texto { margin-top: 13px; }
 }
 /* Croquis del cuaderno: limitar la altura dentro de la nueva proporción de página. */
 .pagina-antes .dibujo-lugar img {
@@ -721,7 +740,7 @@ body{font-family:var(--sans);font-size:1.0625rem;line-height:1.61}
 
 /* ===== AJUSTES DE LECTURA: PORTADA Y ACCESOS ===== */
 /* El GIF conserva su animación. La opacidad baja convierte el trazo negro
-   en un gris suave sobre beige, sin competir con el título. */
+   en un gris suave sobre el verde de la portada. */
 .pagina-home .portada-original {
   background: linear-gradient(135deg, #eaeeec, #cde2d7);
 }
@@ -740,36 +759,66 @@ body{font-family:var(--sans);font-size:1.0625rem;line-height:1.61}
   object-fit: contain;
   transform: translateY(-50%);
 }
+/* La firma, el carpintero y el título forman un solo eje de lectura. */
 .pagina-home .portada-original .portada-centro {
-  padding: 2.25rem 0 6.25rem;
+  padding: 6.5rem 0;
 }
-/* Logo a la izquierda: 1cap equivale a la altura de una mayúscula de esta fuente. */
-.portada-titulo-logo {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: .24em;
-  max-width: 100%;
-  font: 700 clamp(2rem, 5.35vw, 4.05rem)/1.15 var(--sans);
-  color: var(--carmin-oscuro);
+.pagina-home .portada-original .identidad {
+  margin: 0 0 clamp(1rem, 4.8svh, 3.5rem);
 }
-.portada-emblema {
-  display: block;
-  flex: none;
-  width: .72em;
-  height: .72em;
-  width: 1.1cap;
-  height: 1.1cap;
-  background: currentColor;
-  -webkit-mask: url("assets/logo-pictograma-2026.webp") center / contain no-repeat;
-  mask: url("assets/logo-pictograma-2026.webp") center / contain no-repeat;
+.portada-pictograma {
+  width: auto;
+  height: clamp(5rem, 28svh, 17rem);
+  margin-bottom: clamp(.8rem, 2.7svh, 1.8rem);
+  filter: url("#tinta-secundaria");
 }
 .pagina-home .portada-original #titulo-principal {
-  width: auto;
-  margin: 0;
-  font: inherit;
-  color: inherit;
-  text-align: left;
+  color: var(--color-secundario);
+  text-align: center;
+}
+.pagina-home .portada-original .nombre-obra-portada {
+  margin: .65rem 0 0;
+}
+/* Al llegar al mapa se reserva exactamente la altura de la cabecera fija. */
+html:has(.pagina-home) { scroll-padding-top: var(--header); }
+.pagina-home #mapa-travesia { scroll-margin-top: 0; }
+.bajar-portada {
+  position: absolute;
+  inset: auto auto max(1rem, env(safe-area-inset-bottom)) 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: .45rem;
+  text-decoration: none;
+  color: var(--carmin-oscuro);
+}
+.bajar-indicacion {
+  font: 500 .78rem/1.35 var(--sans);
+  animation: sugerir-lectura .45s 1.8s both;
+}
+.bajar-circulo {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: #edf4ed;
+  border: 1px solid #aec8b7;
+  animation: sugerir-lectura .5s .6s both;
+}
+.bajar-portada:hover .bajar-circulo,
+.bajar-portada:focus-visible .bajar-circulo { background: #f7faf4; border-color: var(--carmin-oscuro); }
+.bajar-portada:focus-visible span { animation: none; }
+@keyframes sugerir-lectura {
+  from { opacity: 0; translate: 0 .5rem; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (max-height: 550px) {
+  .pagina-home .portada-original .portada-centro { padding: 1.5rem 0 5.75rem; }
+  .pagina-home .portada-original .identidad { margin-bottom: .6rem; }
+  .portada-pictograma { height: clamp(3rem, 17svh, 6rem); margin-bottom: .6rem; }
+  .bajar-portada { bottom: .55rem; gap: .2rem; }
 }
 
 /* El papel y la imagen de Chile son transparentes; los puntos mantienen su posición. */
@@ -985,13 +1034,16 @@ body{font-family:var(--sans);font-size:1.0625rem;line-height:1.61}
   outline: 2px solid var(--carmin);
   outline-offset: -4px;
 }
-.libro-ayuda {
-  margin-top: 1.35rem;
-  margin-bottom: 0;
-  text-align: center;
-  font: 400 .77rem/1.6 var(--sans);
-  color: var(--tinta-suave);
+/* La frase completa reserva la altura y sigue disponible para lectores de pantalla. */
+.pagina-antes .libro-apertura .libro-ayuda {
+  position: relative;
+  display: grid;
+  margin: clamp(1rem, 2.6vh, 1.8rem) 0 0;
+  color: var(--carmin-oscuro);
+  font: italic 400 .94rem/1.5 var(--serif);
 }
+.libro-ayuda > span { grid-area: 1 / 1; }
+.libro-ayuda .ayuda-reserva { opacity: 0; }
 /* Panel de lectura flotante: pequeño, centrado y separado del borde inferior. */
 .pagina-antes .controles-libro {
   position: fixed;
@@ -1092,7 +1144,6 @@ body{font-family:var(--sans);font-size:1.0625rem;line-height:1.61}
   min-height: auto;
   overflow: visible;
 }
-.pagina-antes .pagina-obra .capitulo-texto { margin-top: 12px; }
 .pagina-antes .pagina-obra .capitulo-texto > p {
   font-size: 1rem;
   line-height: 1.5;
@@ -1120,7 +1171,6 @@ body{font-family:var(--sans);font-size:1.0625rem;line-height:1.61}
   .pagina-home .mapa-papel { height: 450px; }
   .pagina-home .mapa-croquis { translate: 0; }
   .talleres-preparacion { gap: 1rem; }
-  .portada-titulo-logo { font-size: clamp(2rem, 6.5vw, 3.1rem); }
 }
 @media (max-width: 650px) {
   .pagina-antes .libro-marco .libro-pagina,
@@ -1197,11 +1247,11 @@ body{font-family:var(--sans);font-size:1.0625rem;line-height:1.61}
 /* Ambos SVG tienen 124 unidades de alto pero anchos distintos (743 y 568).
    La relación 568/743 iguala su altura visual sin mover Chaitén de su posición sur. */
 @media (min-width: 651px) {
-  .pagina-home .mapa-boton-vina { left: 43.1%; width: clamp(122px, 12.7vw, 172px); }
+  .pagina-home .mapa-boton-vina { width: clamp(122px, 12.7vw, 172px); }
   .pagina-home .mapa-boton-chaiten { width: clamp(93px, 9.71vw, 131.5px); }
 }
 @media (max-width: 650px) {
-  .pagina-home .mapa-boton-vina { left: 43.2%; width: 115px; }
+  .pagina-home .mapa-boton-vina { width: 115px; }
   .pagina-home .mapa-boton-chaiten { width: 88px; }
 }
 
@@ -1215,28 +1265,36 @@ body{font-family:var(--sans);font-size:1.0625rem;line-height:1.61}
 }
 .horizonte-activador{
   position:absolute;left:0;bottom:100%;z-index:6;
-  display:grid;grid-template-columns:minmax(95px,1fr) auto minmax(95px,1fr);
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
   align-items:center;gap:14px;width:100%;min-height:76px;
   padding:14px clamp(22px,5.7vw,110px);
   border:0;
   color:#25372c;cursor:pointer;
-  background:rgba(226,237,226,.60);
+  background:rgba(226,237,226,.82);
   -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
   font:600 .72rem/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;
   box-shadow:0 -8px 24px rgba(24,49,36,.08);
   transition:background .3s ease,backdrop-filter .3s ease,box-shadow .3s ease;
 }
 .horizonte-activador:hover,.horizonte-activador:focus-visible{
-  background:rgba(226,237,226,.76);outline:2px solid var(--carmin);outline-offset:-3px;
+  background:rgba(226,237,226,.94);outline:2px solid var(--carmin);outline-offset:-3px;
 }
-.horizonte-activador[aria-expanded=true]{background:rgba(226,237,226,.73)}
+.horizonte-activador[aria-expanded=true]{background:rgba(226,237,226,.9)}
 .escena-diario.con-registros .escena-contadores{bottom:calc(76px + 19px)}
-.horizonte-tramo-num{text-align:left;color:#326f57;white-space:nowrap}
-.horizonte-tramo-accion{display:flex;align-items:center;justify-content:center;gap:12px;white-space:nowrap;letter-spacing:.075em;font-size:.89rem;text-transform:none}
-.horizonte-tramo-icono{font-size:1.25rem;line-height:1;color:#2e6953}
-.horizonte-tramo-cantidad{padding:4px 8px;background:#2e6953;color:#fff;border-radius:2px;font-size:.7rem}
-.horizonte-tramo-signo{color:#2e6953;font-size:1.6rem;font-weight:400;line-height:1}
-.horizonte-tramo-pista{text-align:right;color:#52665a;white-space:nowrap}
+.horizonte-tramo-num {
+  grid-column: 1;
+  justify-self: start;
+  color: var(--carmin-oscuro);
+  font: 600 .84rem/1.4 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+}
+.horizonte-tramo-texto {
+  grid-column: 2;
+  justify-self: center;
+  font-size: .9rem;
+  letter-spacing: .08em;
+}
 /* De 0fr a 1fr: el horizonte se abre de forma continua, sin saltos de altura. */
 .horizonte-registros{
   display:grid;grid-template-rows:0fr;
@@ -1264,8 +1322,6 @@ body{font-family:var(--sans);font-size:1.0625rem;line-height:1.61}
   opacity:1;
   transition:transform .8s cubic-bezier(.42,0,.24,1),opacity .5s ease .18s;
 }
-.horizonte-registros-encabezado{display:flex;align-items:center;justify-content:flex-end;margin-bottom:24px}
-.horizonte-registros-encabezado p{margin:0;font:700 .64rem/1.6 var(--sans);letter-spacing:.12em;color:#2e6953;text-align:right}
 .horizonte-registros-cuerpo{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;align-items:start}
 .horizonte-registros-cuerpo.tiene-ambos{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(22px,3vw,52px)}
 .horizonte-seccion{min-width:0}
@@ -1334,21 +1390,14 @@ body{font-family:var(--sans);font-size:1.0625rem;line-height:1.61}
 .horizonte-registros-final{margin-top:30px;display:flex;justify-content:flex-end}
 .horizonte-cerrar{display:flex;align-items:center;gap:16px;border:1px solid #b9caba;padding:10px 16px;background:#f8faf5;color:#344c3f;font:600 .78rem/1.3 var(--sans);cursor:pointer}
 .horizonte-cerrar:hover,.horizonte-cerrar:focus-visible{border-color:var(--carmin);color:var(--carmin)}
-.horizonte-cerrar span{font-size:1.2rem}
 @media(max-width:980px){
   .horizonte-registros-cuerpo.tiene-ambos{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:700px){
-  .horizonte-activador{min-height:68px;grid-template-columns:1fr auto;gap:8px;padding:12px 18px}
+  .horizonte-activador{min-height:68px;gap:8px;padding:12px 18px}
   .escena-diario.con-registros .escena-contadores{bottom:calc(68px + 14px)}
-  .horizonte-tramo-num{font-size:.64rem}
-  .horizonte-tramo-accion{justify-content:flex-end;font-size:.79rem;gap:8px}
-  .horizonte-tramo-pista{display:none}
-  .horizonte-tramo-icono{font-size:1rem}
+  .horizonte-tramo-num, .horizonte-tramo-texto { font-size:.8rem; }
   .horizonte-registros-papel{padding:27px 18px 35px}
-  .horizonte-registros-encabezado{display:flex;justify-content:flex-end;margin-bottom:18px}
-  .horizonte-registros-encabezado p{font-size:.6rem;text-align:right;margin-bottom:0}
-  .horizonte-registros-encabezado h3{font-size:1.8rem}
   .horizonte-notas-grid.integrado-fondo{gap:27px}
   .horizonte-croquis-tira{gap:12px}
 }
@@ -1425,37 +1474,14 @@ body{font-family:var(--sans);font-size:1.0625rem;line-height:1.61}
 /* IDA y VUELTA sin etiqueta superior */
 .diario-menu-dias button.dia-etapa-especial{justify-content:center;align-items:center}
 
-/* IDA y VUELTA: tratamiento secundario, gris suave, sin acento rojo.
-   El seleccionado mantiene una diferencia sutil para indicar la navegación. */
-.diario-menu-dias button.dia-etapa-especial{
-  background:#eef2ef;
-  border-color:#d8e0da;
-  color:#648870;
-}
-.diario-menu-dias button.dia-etapa-especial strong{
-  color:inherit;
-  font-weight:600;
-}
-.diario-menu-dias button.dia-etapa-especial:hover{
-  background:#e3e9e5;
-  border-color:#c3cfc7;
-  color:#4c6755;
-}
-.diario-menu-dias button.dia-etapa-especial[aria-pressed="true"]{
-  background:#d6dfd9;
-  border-color:#becbc2;
-  color:#395843;
-}
-.diario-menu-dias button.dia-etapa-especial:focus-visible{
-  outline:2px solid #688c73;
-  outline-offset:2px;
-}
-
+.diario-menu-dias button.dia-etapa-especial strong{color:inherit;font-weight:600}
 
 /* ===== PALETA ALTERNATIVA · BOSQUE AUSTRAL =====
    Verde pino y salvia: sólo estilo visual, sin cambios en contenido ni interacciones.
    Los nombres originales de variables --carmin se conservan por compatibilidad. */
 :root {
+  /* Rojo rosado de la referencia. También tiñe los WebP y SVG con transparencia. */
+  --color-secundario:#830039;
   --papel:#f7f9f4;
   --crema:#e3eae1;
   --campo:#edf2eb;
@@ -1466,17 +1492,17 @@ body{font-family:var(--sans);font-size:1.0625rem;line-height:1.61}
   --carmin:#2e6953;
   --carmin-oscuro:#1f543f;
 }
-/* Logramos que los marcadores del mapa acompañen la nueva paleta.
-   No modificamos los croquis originales ni fotografías. */
-.mapa-boton-svg img{filter:hue-rotate(135deg) saturate(.7)}
-.mapa-boton-svg:hover img,.mapa-boton-svg:focus-visible img{filter:hue-rotate(135deg) saturate(.8) brightness(.82)}
-/* Mantener IDA y VUELTA discretos, en gris neutro. */
-.diario-menu-dias button.dia-etapa-especial{
-  background:#eeeeeb;border-color:#d8d9d5;color:#747b76;
-}
-.diario-menu-dias button.dia-etapa-especial:hover{background:#e5e8e4;border-color:#c9d0cb;color:#4e6054}
-.diario-menu-dias button.dia-etapa-especial[aria-pressed="true"]{background:#dfe5de;border-color:#c9d4c8;color:#344d3d}
-.diario-menu-dias button.dia-etapa-especial:focus-visible{outline-color:var(--carmin)}
+/* La tinta conserva los trazos y la transparencia de los botones dibujados. */
+.mapa-boton-svg img { filter: url("#tinta-secundaria"); }
+/* Las etapas de traslado se distinguen en reposo. Al leer, todas usan los mismos tres estados. */
+.diario-menu-dias button.dia-etapa-especial { background:#eeeeeb; border-color:#d8d9d5; color:#747b76; }
+.diario-menu-dias button.dia-etapa-especial:hover { border-color:var(--carmin); }
+.diario-menu-dias button.dia-visitado[aria-pressed="false"] { background:#f2eff6; border-color:#d6c6d8; color:#352734; }
+.diario-menu-dias button.dia-visitado span { color:#765973; }
+.diario-menu-dias button.dia-visitado:hover { border-color:#9c7996; }
+.diario-menu-dias button[aria-pressed="true"],
+.diario-menu-dias button.dia-etapa-especial[aria-pressed="true"] { background:var(--carmin); border-color:var(--carmin); color:white; }
+.diario-menu-dias button:focus-visible { outline:2px solid var(--carmin-oscuro); outline-offset:-3px; }
 
 /* Ajuste solicitado: mostrar el carpintero suelto junto a "Chaitén" en el inicio
    y actualizar el acceso a Bitácora. */
@@ -1490,8 +1516,6 @@ body{font-family:var(--sans);font-size:1.0625rem;line-height:1.61}
   width:22px !important;
   height:auto;
   display:block;
-  filter:hue-rotate(120deg) saturate(.9) brightness(.82);
-  opacity:.95;
   pointer-events:none;
 }
 @media (max-width:1100px){

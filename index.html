@@ -6,54 +6,66 @@
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="#fcfbf7" name="theme-color"/>
 <meta content="Propuesta editorial de bitácora de la Travesía La Escalera del Carpintero, Chaitén 2026: los días, las personas y la obra desde la preparación hasta el regreso." name="description"/>
-<title>Bitácora · Muelle del carpintero · Chaitén 2026</title>
+<title>El muelle del carpintero · Travesía Chaitén 2026</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Roboto+Serif:ital,wght@1,400&amp;display=swap" rel="stylesheet"/>
 
-<link rel="stylesheet" href="estilos.css?v=croquis3"/>
-<script defer src="sitio.js?v=croquis3"></script>
+<link rel="stylesheet" href="estilos.css?v=lectura-2026-12"/>
+<script defer src="sitio.js?v=lectura-2026-12"></script>
 </head>
 <body class="pagina-home">
+<!-- Estas tintas usan la transparencia de los logos originales. Sus colores se editan en estilos.css. -->
+<svg class="tintas-travesia" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="tinta-secundaria" color-interpolation-filters="sRGB">
+      <feFlood/><feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <filter id="tinta-bosque" color-interpolation-filters="sRGB">
+      <feFlood/><feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+  </defs>
+</svg>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
 <header class="cabecera" id="cabecera">
 <div class="contenedor cabecera-interior">
-<a class="marca" href="index.html#inicio" aria-label="Inicio de la Travesía Muelle del Carpintero"><picture class="marca-imagen"><source media="(max-width: 640px)" srcset="assets/logo-pictograma-2026.webp" type="image/webp"><img class="marca-logo marca-logo-integrado" src="assets/logo-horizontal-2026.webp" width="609" height="273" alt="Travesía 2026, Muelle del Carpintero"></picture></a>
+<a class="marca" href="#inicio" aria-label="Volver a la portada de la travesía"><img class="marca-logo-integrado" src="assets/logo-horizontal-2026.webp" width="609" height="273" alt=""></a>
 <button aria-controls="nav-principal" aria-expanded="false" class="menu-toggle" id="menu-toggle" type="button"><span aria-hidden="true" class="menu-toggle-icono">☰</span><span>Menú</span></button>
-<nav aria-label="Navegación principal" class="nav-principal" id="nav-principal"><a href="index.html#inicio">Inicio</a><a href="antes-de-partir.html">Antes de partir</a><a class="nav-destacado" href="diario.html">Bitácora</a></nav>
+<nav aria-label="Navegación principal" class="nav-principal" id="nav-principal"><a aria-current="page" href="#inicio">Inicio</a><a href="antes-de-partir.html">Antes de partir</a><a href="diario.html">Bitácora</a></nav>
 </div>
 </header>
 <main id="contenido">
-<!-- Portada: el GIF ocupa todo el ancho sobre beige y se atenúa en estilos.css. El logo utiliza el PNG normal
-     como máscara para tomar el mismo rojo y la altura de una mayúscula del título. -->
+<!-- Identidad de la travesía sobre el GIF. La flecha lleva al mapa y al comienzo de la lectura. -->
 <section aria-labelledby="titulo-principal" class="portada portada-original seccion-observable" id="inicio">
 <div aria-hidden="true" class="diapositivas"><img alt="" class="activa" fetchpriority="high" height="1088" src="assets/gifportada.gif" width="1632"/></div>
 <div class="contenedor portada-centro">
 <p class="identidad"><strong>e[ad]</strong><span>Escuela de Arquitectura y Diseño</span></p>
-<div class="portada-titulo-logo">
-<span class="portada-emblema" role="img" aria-label="Logo de la travesía: un pájaro carpintero"></span>
-<h1 id="titulo-principal">Muelle del carpintero</h1>
-</div>
+<img class="portada-pictograma" src="assets/logo-pictograma-2026.webp" width="153" height="273" alt="Pictograma del pájaro carpintero"/>
+<h1 id="titulo-principal">El muelle del carpintero</h1>
 <p class="nombre-obra-portada">TRAVESÍA CHAITÉN 2026</p>
 </div>
-<nav aria-label="Secciones principales de la bitácora" class="menu-portada">
-<a aria-current="location" href="#inicio">Inicio</a>
-
-<a href="antes-de-partir.html">Antes de partir</a>
-<a href="diario.html">Bitácora</a>
-</nav>
+<a class="bajar-portada" href="#mapa-travesia" aria-label="Desliza hacia abajo para ver el mapa y comenzar la lectura">
+  <span class="bajar-indicacion">desliza hacia abajo</span>
+  <span class="bajar-circulo" aria-hidden="true">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15m-6-6 6 6 6-6"/></svg>
+  </span>
+</a>
 </section>
 <!-- SEGUNDA SECCIÓN: mapa editorial con dos accesos a los momentos de la travesía. -->
-<section aria-labelledby="titulo-mapa-travesia" class="mapa-travesia seccion-observable" id="mapa-travesia">
+<section aria-labelledby="titulo-mapa-travesia" class="mapa-travesia seccion-observable" id="mapa-travesia" tabindex="-1">
 <div class="contenedor mapa-travesia-composicion">
 <div class="mapa-papel" role="group" aria-label="Mapa dibujado de Chile con accesos a Viña del Mar y Chaitén">
   <div class="mapa-croquis">
     <img class="mapa-croquis-imagen" src="assets/mapa-chile-croquis-TRANSPARENTE.png" alt="Croquis lineal del territorio de Chile" width="1280" height="2048" loading="lazy" decoding="async" />
+    <!-- La línea comparte sus coordenadas con los puntos en estilos.css. -->
+    <svg class="mapa-ruta" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M0 0 L100 100" vector-effect="non-scaling-stroke"/>
+    </svg>
     <a class="mapa-boton-svg mapa-boton-vina" href="antes-de-partir.html" aria-label="Viña del Mar: ir a Antes de partir">
       <img src="assets/boton-vina-del-mar.svg" alt="Viña del Mar" width="743" height="124"/>
     </a>
     <a class="mapa-boton-svg mapa-boton-chaiten" href="diario.html" aria-label="Chaitén: ir a Bitácora">
-      <img class="mapa-boton-icono-suelto" src="assets/logo-pictograma-2026.webp" alt="" width="158" height="314" loading="lazy" decoding="async"/>
+      <img class="mapa-boton-icono-suelto" src="assets/logo-pictograma-2026.webp" alt="" width="153" height="273" loading="lazy" decoding="async"/>
       <img src="assets/boton-chaiten.svg" alt="Chaitén" width="568" height="124"/>
     </a>
   </div>
